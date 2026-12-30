@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-label="Antigravity Context Tracker v0.7.0 — Smart Hybrid Compactor">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090b10"/>
+      <stop offset="100%" stop-color="#111622"/>
+    </linearGradient>
+    <linearGradient id="dangerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <linearGradient id="cleanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+      @keyframes compress {
+        0%, 25% { width: 296px; fill: #ef4444; }
+        55%, 85% { width: 32px; fill: #10b981; }
+        100% { width: 296px; fill: #ef4444; }
+      }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .liveBar { animation: compress 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .dot { animation: pulse 1.8s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <rect width="900" height="300" rx="16" fill="url(#bg)"/>
+  <rect x="16" y="16" width="868" height="268" rx="12" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+
+  <!-- Left Identity -->
+  <circle cx="46" cy="48" r="4.5" fill="#22d3ee" class="dot"/>
+  <text x="60" y="52" fill="#22d3ee" font-size="11" font-weight="700" letter-spacing="1.5" class="mono">AG-CONTEXT  v0.7.0  ·  IDE + TERMINAL CLI</text>
+
+  <text x="40" y="108" fill="#f8fafc" font-size="34" font-weight="800" letter-spacing="-0.8" class="sans">Antigravity</text>
+  <text x="40" y="146" fill="#f8fafc" font-size="34" font-weight="800" letter-spacing="-0.8" class="sans">Context Tracker</text>
+  <text x="40" y="178" fill="#94a3b8" font-size="13.5" class="sans">Stream transcript.jsonl live, pinpoint token bloat,</text>
+  <text x="40" y="198" fill="#94a3b8" font-size="13.5" class="sans">and compact sessions 85–95% with instant rollback.</text>
+
+  <!-- Memory Attribution Chips -->
+  <g transform="translate(40, 224)" font-size="10.5" class="mono">
+    <rect width="88" height="26" rx="6" fill="#1e1b2e" stroke="#6d28d9"/>
+    <text x="14" y="17" fill="#c4b5fd">SYSTEM</text>
+    <rect x="96" width="94" height="26" rx="6" fill="#172554" stroke="#2563eb"/>
+    <text x="110" y="17" fill="#93c5fd">PROMPTS</text>
+    <rect x="198" width="84" height="26" rx="6" fill="#064e3b" stroke="#059669"/>
+    <text x="212" y="17" fill="#6ee7b7">MODEL</text>
+    <rect x="290" width="82" height="26" rx="6" fill="#422006" stroke="#d97706"/>
+    <text x="306" y="17" fill="#fcd34d">TOOLS</text>
+  </g>
+
+  <!-- Right: Animated Compaction Gauge Panel -->
+  <rect x="458" y="38" width="406" height="224" rx="12" fill="#07090e" stroke="#232c3d"/>
+  <text x="480" y="66" fill="#64748b" font-size="10.5" letter-spacing="1.2" class="mono">SMART HYBRID COMPACTOR · LIVE SIM</text>
+
+  <!-- Before -->
+  <text x="480" y="96" fill="#cbd5e1" font-size="11" class="mono">BEFORE  780.4k / 1.0M</text>
+  <text x="774" y="96" fill="#f87171" font-size="11" font-weight="700" class="mono">78% HIGH</text>
+  <rect x="480" y="105" width="362" height="12" rx="6" fill="#1e293b"/>
+  <rect x="480" y="105" width="284" height="12" rx="6" fill="url(#dangerGrad)"/>
+
+  <!-- Animated Live Transition Bar -->
+  <text x="480" y="144" fill="#22d3ee" font-size="11" font-weight="700" class="mono">$ ag-context compact</text>
+  <rect x="480" y="153" width="362" height="16" rx="8" fill="#1e293b"/>
+  <rect x="480" y="153" width="296" height="16" rx="8" class="liveBar"/>
+
+  <!-- After -->
+  <text x="480" y="198" fill="#cbd5e1" font-size="11" class="mono">AFTER    68.1k / 1.0M</text>
+  <text x="752" y="198" fill="#34d399" font-size="11" font-weight="700" class="mono">7% OPTIMAL</text>
+  <rect x="480" y="207" width="362" height="12" rx="6" fill="#1e293b"/>
+  <rect x="480" y="207" width="28" height="12" rx="6" fill="url(#cleanGrad)"/>
+
+  <text x="480" y="244" fill="#64748b" font-size="10" class="mono">LAST 3 TURNS 100% INTACT  ·  .BAK ROLLBACK READY</text>
+</svg>

@@ -1,3 +1,25 @@
+<div align="center">
+
+<img src=".github/readme-banner.svg" alt="Antigravity Context Tracker v0.7.0 — Smart Hybrid Compactor" width="100%" />
+
+<p>
+  <a href="#live-terminal-hud">Terminal HUD</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#recall-zones--smart-hybrid-compactor-v060v070">Compactor</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#dual-cockpit-terminal-cli--ide-sidebar">CLI &amp; IDE Reference</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#install--run">Install</a>
+</p>
+
+</div>
+
+---
+
+Long agent sessions don't fail suddenly — they quietly drown in 300k+ tokens of stale directory trees, old stack traces, and repeated file dumps until the model starts forgetting your actual instructions. **Antigravity Active Context Tracker (`v0.7.0`)** streams `transcript.jsonl` off disk in real time, flags the exact steps eating your window, and compacts old tool noise in place while keeping your latest turns untouched.
+
+## Live Terminal HUD
+
 ```text
  Antigravity Context v0.7.0   Chat: "Refactor Auth Pipeline" (90a7cb81 · 14:22:09)
  ─────────────────────────────────────────────────────────────────────────
@@ -16,25 +38,6 @@
 
   Tools   view_file (14) · run_command (9) · replace_file_content (6)
  ─────────────────────────────────────────────────────────────────────────
-```
-
-# Antigravity Active Context Tracker
-
-**A flight recorder, bloat inspector, and non-destructive context compactor for Google Antigravity IDE, VS Code, and the terminal (`ag-context`).**
-
-Long agent sessions don't fail suddenly — they quietly drown in 300k+ tokens of stale directory trees, old stack traces, and repeated file dumps until the model starts forgetting your actual instructions. **Antigravity Active Context Tracker (`v0.7.0`)** streams `transcript.jsonl` off disk in real time, flags the exact steps eating your window, and compacts old tool noise in place while keeping your latest turns untouched.
-
-## What One `ag-context compact` Does
-
-```text
-  BEFORE  [████████████████████████████░░░░░░░░]  78%  (780.4k / 1.0M)  ● High Risk
-                                     │
-                           $ ag-context compact
-                    (backup -> stub old tool dumps -> keep last 3 turns intact)
-                                     ▼
-  AFTER   [███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   7%  ( 68.1k / 1.0M)  ● Optimal Recall
-                                     │
-                           $ ag-context undo   (instant .bak rollback anytime)
 ```
 
 ## Recall Zones & Smart Hybrid Compactor (`v0.6.0–v0.7.0`)
