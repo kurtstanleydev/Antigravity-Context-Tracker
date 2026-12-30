@@ -20,42 +20,53 @@
 
 # Antigravity Active Context Tracker
 
-**Real-time context-window telemetry, token-bloat diagnostics, and Smart Hybrid Compaction for Google Antigravity IDE, VS Code, and the terminal (`ag-context`).**
+**A flight recorder, bloat inspector, and non-destructive context compactor for Google Antigravity IDE, VS Code, and the terminal (`ag-context`).**
 
-Long coding sessions silently accumulate hundreds of thousands of stale tool-output tokens until model recall degrades. **Antigravity Active Context Tracker (`v0.7.0`)** watches your session's `transcript.jsonl` on disk via streaming line parsing, breaks down exactly where tokens are going, and compacts historical tool noise in place while keeping recent turns intact and reversible.
+Long agent sessions don't fail suddenly — they quietly drown in 300k+ tokens of stale directory trees, old stack traces, and repeated file dumps until the model starts forgetting your actual instructions. **Antigravity Active Context Tracker (`v0.7.0`)** streams `transcript.jsonl` off disk in real time, flags the exact steps eating your window, and compacts old tool noise in place while keeping your latest turns untouched.
 
-## Dual Interface: IDE Extension + Standalone CLI
+## What One `ag-context compact` Does
 
-| Surface | Entrypoint | What You Get |
+```text
+  BEFORE  [████████████████████████████░░░░░░░░]  78%  (780.4k / 1.0M)  ● High Risk
+                                     │
+                           $ ag-context compact
+                    (backup -> stub old tool dumps -> keep last 3 turns intact)
+                                     ▼
+  AFTER   [███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   7%  ( 68.1k / 1.0M)  ● Optimal Recall
+                                     │
+                           $ ag-context undo   (instant .bak rollback anytime)
+```
+
+## Recall Zones & Smart Hybrid Compactor (`v0.6.0–v0.7.0`)
+
+- **0–50% · Optimal Recall** — Sharp attention density across files and constraints.
+- **50–70% · Moderate Dilution** — Historical tool outputs begin competing with recent directives.
+- **>70% · High Risk** — Context saturation; run `ag-context inspect` to see the worst offenders, then `ag-context compact`.
+
+Inside [`ContextCompacter`](src/services/contextCompacter.ts):
+1. **Turn-Aware Sliding Window** — Preserves the latest complete conversational turns 100% verbatim.
+2. **Observation Stubbing & File Deltas** — Replaces massive historical command/file dumps with compact structural stubs while keeping file paths, decisions, and edit history intact (~80–95% reduction).
+3. **Atomic Rewrite + Backup Rotation** — Writes a safety `.bak` snapshot before touching disk and prunes stale backups via `ag-context clean`.
+4. **Dynamic Model Detection (`modelDetector.ts`)** — Automatically detects the active model family and context ceiling.
+
+## Dual Cockpit: Terminal CLI + IDE Sidebar
+
+### `ag-context` CLI Reference
+
+| Command | Alias | Purpose |
 | :--- | :--- | :--- |
-| **VS Code / Antigravity IDE Extension** | `src/extension.ts` | Activity Bar Webview dashboard, Status Bar capacity meter, session switcher, one-click compact, backup restore, and Markdown digest export |
-| **Global Terminal CLI (`ag-context`)** | `src/cli.ts` | High-density terminal HUD, live streaming `watch` monitor, bloat inspector, interactive session picker, and atomic on-disk compaction |
-
-## How the Smart Hybrid Compactor Works (`v0.6.0–v0.7.0`)
-
-Instead of wiping conversation memory or summarizing everything blindly, [`ContextCompacter`](src/services/contextCompacter.ts) runs a turn-aware pipeline:
-
-1. **Sliding Turn Preservation** — Preserves the latest complete conversational turns 100% verbatim so active reasoning, edits, and instructions never lose fidelity.
-2. **Observation Stubbing & File Deltas** — Condenses bulky historical tool payloads (giant directory listings, raw command dumps, repeated file reads) into compact structural stubs while retaining file paths, symbol edits, and technical decisions—typically reclaiming **80%–95%** of bloated tokens.
-3. **Atomic Write + Rotating Backups** — Writes a safety `.bak` snapshot before every rewrite and automatically prunes older backups (`ag-context clean`). Instant rollback via `ag-context undo` or the IDE Restore command.
-4. **Automatic Model & Limit Detection (`modelDetector.ts`)** — Detects the active model family and context ceiling dynamically, surfacing **Optimal (0–50%)**, **Moderate (50–70%)**, and **High Risk (>70%)** recall gauges.
-
-## `ag-context` CLI Reference
-
-| Command | Alias | Action |
-| :--- | :--- | :--- |
-| `ag-context status` | *(default)* | Print context capacity gauge, token breakdown, active files, and tool counts |
-| `ag-context watch` | — | Live-streaming terminal HUD refreshing every 1.5s |
-| `ag-context compact` | — | Run Smart Hybrid Compaction in place with automatic `.bak` creation |
-| `ag-context undo` | `restore` | Roll back the active session to the latest uncompacted backup |
+| `ag-context status` | *(default)* | Print capacity bar, token breakdown, active workspace files, and tool counts |
+| `ag-context watch` | — | Live-streaming HUD refreshing every 1.5 seconds |
+| `ag-context compact` | — | Apply Smart Hybrid Compaction in place with automatic `.bak` snapshot |
+| `ag-context undo` | `restore` | Roll back to the latest uncompacted backup |
 | `ag-context inspect` | `bloat` | Rank the top token-consuming steps, tools, and files |
 | `ag-context list` | — | List recent sessions (including subagents) in `~/.gemini/antigravity/brain` |
-| `ag-context switch [n]` | `select` | Switch the tracked session interactively or by index |
-| `ag-context clean` | `prune` | Prune older backup files while keeping the latest safety snapshots |
+| `ag-context switch [n]` | `select` | Switch tracked session interactively or by index |
+| `ag-context clean` | `prune` | Remove older backup files while retaining active safety snapshots |
 
-## VS Code / IDE Commands
+### VS Code / Antigravity IDE Commands
 
-| Command ID | Palette Action |
+| Command ID | Action |
 | :--- | :--- |
 | `antigravity-context.refresh` | Refresh Active Context |
 | `antigravity-context.compactSession` | Compact Current Conversation Tab (In-Place) |
@@ -63,7 +74,7 @@ Instead of wiping conversation memory or summarizing everything blindly, [`Conte
 | `antigravity-context.exportSummary` | Export Context Digest (Markdown) |
 | `antigravity-context.selectSession` | Select Conversation Session |
 
-## Installation & Build
+## Install & Run
 
 ```bash
 git clone https://github.com/kurtstanleydev/Antigravity-Context-Tracker.git
@@ -72,26 +83,7 @@ npm install
 npm run compile
 ```
 
-- **Use the Global CLI (`ag-context` / `antigravity-context`):**
-  ```bash
-  npm link
-  ag-context status
-  ```
-- **Run the Extension in VS Code / Antigravity IDE:** Press `F5` to launch the Extension Development Host, or package a `.vsix` with `vsce package` and install via `code --install-extension <file>.vsix`.
+- **Install the global terminal CLI:** `npm link` then run `ag-context status` or `ag-context watch`.
+- **Launch the IDE extension:** Press `F5` in VS Code to open an Extension Development Host, or package a `.vsix` with `vsce package`.
 
-## Architecture
-
-```text
-src/
-├── cli.ts                          # Standalone ag-context / antigravity-context terminal HUD
-├── extension.ts                    # VS Code activation, commands, and view registration
-├── services/
-│   ├── transcriptWatcher.ts        # Streaming session & transcript.jsonl reader
-│   ├── modelDetector.ts            # Dynamic active model & context-limit resolver
-│   ├── contextAnalyzer.ts          # Token attribution, file status & bloat ranking
-│   └── contextCompacter.ts         # Smart Hybrid Compactor & backup rotation
-├── views/                          # Webview dashboard, HTML renderer & Status Bar item
-└── test/                           # Analyzer, compactor, smart-compactor & CLI test suites
-```
-
-See [`RESEARCH.md`](RESEARCH.md) for the context-distillation benchmark notes behind the v0.7.0 compactor.
+Background research and compaction benchmarks live in [`RESEARCH.md`](RESEARCH.md).
